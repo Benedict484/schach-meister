@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     name: IPA auf Apple-Computer bauen
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Projekt herunterladen
         uses: actions/checkout@v4
