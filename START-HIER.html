@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schach-Meister installieren – Start hier</title>
+<style>
+  body { font-family: Segoe UI, Arial, sans-serif; background:#12141f; color:#fff;
+         max-width:820px; margin:0 auto; padding:24px; line-height:1.55; }
+  h1 { color:#f5bf4d; }
+  h2 { color:#f5bf4d; margin-top:36px; }
+  .card { background:#212636; border-radius:16px; padding:18px 20px; margin:16px 0; }
+  .warn { background:#3a2b12; border:2px solid #f5bf4d; }
+  a { color:#ffd97a; font-weight:bold; }
+  label { display:block; padding:8px 0; cursor:pointer; font-size:1.05em; }
+  input[type=checkbox] { width:22px; height:22px; vertical-align:middle; margin-right:10px; }
+  .done { text-decoration:line-through; opacity:.55; }
+  #progress { font-size:1.2em; color:#f5bf4d; font-weight:bold; }
+  code { background:#000; padding:2px 7px; border-radius:6px; }
+  .big { font-size:1.15em; }
+</style>
+</head>
+<body>
+<h1>♞ Schach-Meister auf dein iPhone</h1>
+<p class="big">Hallo Benedict! Du musst <b>nichts programmieren</b>. Nur klicken.
+Alles ist <b>komplett kostenlos</b>.</p>
+
+<div class="card warn">
+  <p>🔌 <b>Nur beim allerersten Mal</b> brauchst du ein Kabel.
+  Dein normales USB-C-Ladekabel vom iPhone 15 reicht.</p>
+  <p>📶 Danach geht alles <b>über WLAN, ohne Kabel</b> – auch das Erneuern alle 7 Tage.</p>
+  <p>🔐 Gib dein Apple-ID-Passwort <b>niemals an andere Menschen</b>.
+  Du tippst es nur selbst in AltServer auf deinem PC ein.</p>
+</div>
+
+<p id="progress">0 von 0 Schritten geschafft</p>
+<p>Hake jeden Schritt ab, wenn du ihn gemacht hast. Die Haken bleiben gespeichert.</p>
+
+<h2>Schritt 0: ZIP entpacken</h2>
+<div class="card">
+  <label><input type="checkbox"> Rechte Maustaste auf <code>Schach-Meister-iOS.zip</code> → „Alle extrahieren …“ → „Extrahieren“</label>
+</div>
+
+<h2>Schritt 1: GitHub baut die App für dich (nur Klicken)</h2>
+<div class="card">
+  <p>Ein Apple-Computer bei GitHub baut die App kostenlos für dich.</p>
+  <label><input type="checkbox"> <a href="https://github.com/signup" target="_blank">GitHub-Konto kostenlos erstellen</a> (oder anmelden)</label>
+  <label><input type="checkbox"> Oben rechts <b>+</b> → <b>New repository</b>, Name: <code>schach-meister</code>, <b>Public</b> wählen, <b>Create repository</b></label>
+  <label><input type="checkbox"> <b>Add file → Upload files</b>: Alles aus dem entpackten Ordner markieren (Strg+A) und ins Browser-Fenster ziehen. Auch der Ordner <code>.github</code> muss mit!</label>
+  <label><input type="checkbox"> Unten auf <b>Commit changes</b> klicken</label>
+  <label><input type="checkbox"> Oben auf <b>Actions</b> klicken (falls gefragt: grünen Knopf zum Erlauben klicken)</label>
+  <label><input type="checkbox"> Links <b>Schach-Meister IPA bauen</b> → rechts <b>Run workflow</b> → grüner Knopf <b>Run workflow</b> 🎬</label>
+  <label><input type="checkbox"> 5–10 Minuten warten, Seite mit F5 neu laden, bis der grüne Haken da ist</label>
+  <label><input type="checkbox"> Fertigen Lauf anklicken → unten bei <b>Artifacts</b> die <b>Schach-Meister-IPA</b> herunterladen und entpacken. Darin liegt <code>Schach-Meister.ipa</code>. Tipp: Unter <b>Releases</b> gibt es die IPA auch direkt.</label>
+</div>
+
+<h2>Schritt 2: AltStore einrichten (einmalig, mit Kabel)</h2>
+<div class="card">
+  <label><input type="checkbox"> <a href="https://www.apple.com/de/itunes/" target="_blank">iTunes für Windows von Apple</a> installieren (NICHT aus dem Microsoft Store!)</label>
+  <label><input type="checkbox"> <a href="https://support.apple.com/de-de/HT204283" target="_blank">iCloud für Windows von Apple</a> installieren (auch NICHT aus dem Microsoft Store)</label>
+  <label><input type="checkbox"> <a href="https://altstore.io" target="_blank">AltServer für Windows von altstore.io</a> herunterladen, installieren, starten (Symbol unten rechts neben der Uhr, evtl. unter dem Pfeil ^)</label>
+  <label><input type="checkbox"> iPhone per USB-C-Kabel an den PC, auf dem iPhone <b>„Vertrauen“</b> tippen</label>
+  <label><input type="checkbox"> In iTunes auf das iPhone-Symbol klicken und Haken setzen: <b>„Mit diesem iPhone über WLAN synchronisieren“</b> → Anwenden. <b>Das ist der wichtigste Haken!</b></label>
+  <label><input type="checkbox"> AltServer-Symbol anklicken → <b>Install AltStore</b> → dein iPhone wählen → deine Apple-ID selbst eintippen</label>
+  <label><input type="checkbox"> Auf dem iPhone: Einstellungen → Allgemein → VPN &amp; Geräteverwaltung → deiner Apple-ID <b>vertrauen</b></label>
+  <label><input type="checkbox"> Auf dem iPhone: Einstellungen → Datenschutz &amp; Sicherheit → <b>Entwicklermodus einschalten</b> (iPhone startet neu)</label>
+</div>
+
+<h2>Schritt 3: Schach-Meister installieren</h2>
+<div class="card">
+  <label><input type="checkbox"> <code>Schach-Meister.ipa</code> aufs iPhone bringen: in Safari deine GitHub-Seite öffnen → <b>Releases</b> → IPA herunterladen (liegt dann in „Dateien“ → Downloads)</label>
+  <label><input type="checkbox"> App <b>AltStore</b> öffnen → <b>My Apps</b> → <b>+</b> → <code>Schach-Meister.ipa</code> auswählen</label>
+  <label><input type="checkbox"> Fertig! ♞ Schach-Meister ist auf dem Home-Bildschirm. Kabel kann ab.</label>
+</div>
+
+<h2>Alle 7 Tage erneuern (ohne Kabel!)</h2>
+<div class="card">
+  <label><input type="checkbox"> PC an, AltServer läuft (Symbol neben der Uhr), iPhone im gleichen WLAN</label>
+  <label><input type="checkbox"> Auf dem iPhone: AltStore → My Apps → <b>Refresh All</b>. Fertig, wieder 7 Tage. Fortschritt bleibt!</label>
+  <p>Tipp: In AltStore unter „Settings“ <b>Background Refresh</b> einschalten,
+  dann erneuert es sich von allein, wenn PC und iPhone im gleichen WLAN sind.</p>
+  <p>Merke: Höchstens 3 selbst installierte Apps gehen gleichzeitig
+  (AltStore zählt mit). Wenn die App nach 7 Tagen nicht mehr startet:
+  einfach erneuern, dann geht sie wieder.</p>
+</div>
+
+<h2>Alternative: Sideloadly (mit Kabel)</h2>
+<div class="card">
+  <p>Wenn AltStore nicht klappt: <a href="https://sideloadly.io" target="_blank">Sideloadly kostenlos herunterladen</a>,
+  iPhone per Kabel anschließen, IPA ins Fenster ziehen, Apple-ID selbst eintippen, Start klicken.
+  Nach 7 Tagen wieder per Kabel erneuern. AltStore ist bequemer, weil es über WLAN geht.</p>
+</div>
+
+<h2>Wenn etwas hakt</h2>
+<div class="card">
+  <p><b>AltServer-Symbol fehlt?</b> Unten rechts auf den Pfeil ^ klicken.</p>
+  <p><b>Entwicklermodus fehlt?</b> Erst AltStore installieren, iPhone neu starten, dann unter Datenschutz &amp; Sicherheit schauen.</p>
+  <p><b>App startet nicht?</b> Einstellungen → Allgemein → VPN &amp; Geräteverwaltung → vertrauen. Oder 7 Tage um: AltStore → Refresh All.</p>
+  <p><b>GitHub-Lauf rot?</b> Screenshot machen und Muse zeigen.</p>
+  <p>Die ganze Anleitung steht auch in <b>ANLEITUNG-WINDOWS.md</b>.</p>
+</div>
+
+<script>
+  var boxes = document.querySelectorAll('input[type=checkbox]');
+  function update() {
+    var done = 0;
+    boxes.forEach(function(b, i) {
+      localStorage.setItem('schach-step-' + i, b.checked ? '1' : '0');
+      b.parentElement.classList.toggle('done', b.checked);
+      if (b.checked) done++;
+    });
+    document.getElementById('progress').textContent =
+      done + ' von ' + boxes.length + ' Schritten geschafft' +
+      (done === boxes.length ? ' 🎉 Alles fertig!' : '');
+  }
+  boxes.forEach(function(b, i) {
+    b.checked = localStorage.getItem('schach-step-' + i) === '1';
+    b.addEventListener('change', update);
+  });
+  update();
+</script>
+</body>
+</html>
