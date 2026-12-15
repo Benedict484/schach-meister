@@ -212,6 +212,19 @@ struct PlayView: View {
                         .tint(Theme.accent)
                 }
             }
+            if game.mode == .bot, game.movesUCI.count >= 4 {
+                NavigationLink {
+                    AnalysisView(movesUCI: game.movesUCI, playerColor: game.playerColor)
+                } label: {
+                    Text(game.gameOver ? "🔍 Partie analysieren" : "🔍 Partie bisher analysieren")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 10)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Theme.accent)
+                .foregroundColor(.black)
+            }
             Text(game.statusText)
                 .foregroundColor(.white.opacity(0.85))
                 .font(.subheadline)

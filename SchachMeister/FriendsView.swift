@@ -56,8 +56,7 @@ struct SettingsView: View {
     @EnvironmentObject var progress: ProgressStore
 
     var body: some View {
-        NavigationStack {
-            Form {
+        Form {
                 Section("Männliche Stimme (iOS-Stimme, kein eSpeak)") {
                     Picker("Stimme", selection: $speech.selectedVoiceID) {
                         ForEach(SpeechManager.germanVoices, id: \.identifier) { voice in
@@ -93,13 +92,18 @@ struct SettingsView: View {
                         .font(.subheadline)
                 }
                 Section("Über die App") {
+                    Text("Schach Meister Version 2.0: Rätsel-Bereich mit etwa 500 Rätseln, Lern-Bereich mit Einschätzung und persönlichem Plan, Partie-Analyse, Spielen gegen Bots und mit Freunden am iPhone oder per Code.")
+                        .font(.subheadline)
+                    Text("Rätsel-Wertung: \(progress.data.puzzleRating) · Serie: \(progress.data.puzzleStreak) · Analysen: \(progress.data.analysesDone)")
+                        .font(.subheadline)
+                    Text("Alle 7 Tage erneuern: AltStore öffnen, My Apps, Refresh All. PC an, AltServer läuft, gleiches WLAN. App nicht löschen, Fortschritt bleibt.")
+                        .font(.subheadline)
                     Text("Schach-Meister: Spielen gegen Bots, mit Freunden am iPhone oder per Code, und ein Trainingsmodus, der dich jeden Tag besser macht.")
                         .font(.subheadline)
                 }
             }
-            .scrollContentBackground(.hidden)
-            .background(Theme.background.ignoresSafeArea())
-            .navigationTitle("Einstellungen")
-        }
+        .scrollContentBackground(.hidden)
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Einstellungen")
     }
 }

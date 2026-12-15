@@ -5,8 +5,7 @@ struct TrainingView: View {
     @EnvironmentObject var progress: ProgressStore
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
+        ScrollView {
                 VStack(spacing: 14) {
                     progressCard
                     NavigationLink {
@@ -20,7 +19,7 @@ struct TrainingView: View {
                         PuzzleListView()
                     } label: {
                         menuRow(icon: "🧩", title: "Rätsel-Training",
-                                detail: "\(PuzzleData.all.count) Rätsel: Matt, Gabel, Spieß, Fesselung und mehr. Gelöst: \(progress.solvedPuzzleCount)")
+                                detail: "\(PuzzlePool.all.count) Rätsel: Matt, Gabel, Spieß, Fesselung und mehr. Gelöst: \(progress.solvedPuzzleCount)")
                     }
                     NavigationLink {
                         PlanView()
@@ -32,9 +31,8 @@ struct TrainingView: View {
                 }
                 .padding()
             }
-            .background(Theme.background.ignoresSafeArea())
-            .navigationTitle("Training")
-        }
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Training")
     }
 
     private var progressCard: some View {
@@ -49,7 +47,7 @@ struct TrainingView: View {
                 }
                 ProgressView(value: Double(progress.xpInLevel), total: 200)
                     .tint(Theme.accent)
-                Text("\(progress.data.xp) XP gesamt · \(progress.data.completedLessons.count) von \(LessonData.all.count) Lektionen · \(progress.solvedPuzzleCount) von \(PuzzleData.all.count) Rätseln · Partien: \(progress.data.gamesWon) Siege aus \(progress.data.gamesPlayed)")
+                Text("\(progress.data.xp) XP gesamt · \(progress.data.completedLessons.count) von \(LessonData.all.count) Lektionen · \(progress.solvedPuzzleCount) von \(PuzzlePool.all.count) Rätseln · Partien: \(progress.data.gamesWon) Siege aus \(progress.data.gamesPlayed)")
                     .font(.subheadline).foregroundColor(.white.opacity(0.85))
                 if !progress.duePuzzleIDs.isEmpty {
                     Text("🔁 \(progress.duePuzzleIDs.count) Rätsel sind heute zur Wiederholung fällig!")
@@ -81,12 +79,20 @@ struct PuzzleListView: View {
     @EnvironmentObject var progress: ProgressStore
     @State private var category = "Alle"
 
-    private var filtered: [Puzzle] {
-        if category == "Alle" { return PuzzleData.all }
-        if category == "Wiederholung" {
-            return PuzzleData.all.filter { progress.duePuzzleIDs.contains($0.id) }
+    private var categories: [String] {
+        var seen: [String] = []
+        for puzzle in PuzzlePool.all where !seen.contains(puzzle.category) {
+            seen.append(puzzle.category)
         }
-        return PuzzleData.all.filter { $0.category == category }
+        return seen
+    }
+
+    private var filtered: [Puzzle] {
+        if category == "Alle" { return PuzzlePool.all }
+        if category == "Wiederholung" {
+            return PuzzlePool.all.filter { progress.duePuzzleIDs.contains($0.id) }
+        }
+        return PuzzlePool.all.filter { $0.category == category }
     }
 
     var body: some View {
@@ -94,7 +100,7 @@ struct PuzzleListView: View {
             VStack(spacing: 12) {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack {
-                        ForEach(["Alle", "Wiederholung"] + PuzzleData.categories, id: \.self) { cat in
+                        ForEach(["Alle", "Wiederholung"] + categories, id: \.self) { cat in
                             Button(cat) { category = cat }
                                 .buttonStyle(.borderedProminent)
                                 .tint(category == cat ? Theme.accent : Theme.card)
@@ -350,6 +356,34 @@ struct AssessmentView: View {
     @State private var selected: Int? = nil
     @State private var boardAnswered = false
     @State private var finished = false
+    @State private var areaResults: [String: (correct: Int, total: Int)] = [:]
+
+    private func recordArea(_ area: String, correct: Bool) {
+        var entry = areaResults[area] ?? (correct: 0, total: 0)
+        entry.total += 1
+        if correct { entry.correct += 1 }
+        areaResults[area] = entry
+    }
+
+    private func areaForQuestion(_ index: Int) -> String {
+        switch index {
+        case 2: return Areas.opening
+        case 4: return Areas.tactic
+        case 5, 0, 1, 6: return Areas.basics
+        case 7: return Areas.analysis
+        case 8, 9, 11: return Areas.endgame
+        case 10: return Areas.mate
+        default: return Areas.basics
+        }
+    }
+
+    private func areaForBoardTask(_ index: Int) -> String {
+        switch index {
+        case 0, 1, 2: return Areas.mate
+        case 3, 4: return Areas.tactic
+        default: return Areas.basics
+        }
+    }
 
     private var totalSteps: Int { AssessmentData.questions.count + AssessmentData.boardTasks.count }
     private var maxScore: Int {
@@ -415,6 +449,7 @@ struct AssessmentView: View {
                     Button {
                         guard answered == nil else { return }
                         answered = index
+                        recordArea(areaForQuestion(step), correct: index == q.correctIndex)
                         if index == q.correctIndex {
                             score += q.points
                             speech.say("Richtig! \(q.explanation)")
@@ -489,6 +524,9 @@ struct AssessmentView: View {
             let candidates = boardState.legalMoves(from: from).filter { $0.to == square }
             if let move = candidates.first {
                 boardAnswered = true
+                recordArea(areaForBoardTask(step - AssessmentData.questions.count),
+                           correct: move.uci == task.solution
+                               || (move.promotion == nil && task.solution.hasPrefix(move.uci)))
                 if move.uci == task.solution
                     || (move.promotion == nil && task.solution.hasPrefix(move.uci)) {
                     score += task.points
@@ -518,6 +556,15 @@ struct AssessmentView: View {
         if step >= totalSteps {
             finished = true
             progress.saveAssessment(rating: rating, level: levelText)
+            var areas: [String: Int] = [:]
+            for (area, entry) in areaResults where entry.total > 0 {
+                areas[area] = Int(Double(entry.correct) / Double(entry.total) * 100)
+            }
+            // Bereiche ohne Testfragen starten neutral in der Mitte.
+            for area in Areas.all where areas[area] == nil {
+                areas[area] = 50
+            }
+            progress.saveAssessmentAreas(areas, rating: rating)
             speech.say("Test fertig! Deine geschätzte Wertung ist \(rating). Dein Level: \(levelText). \(planText)")
         }
     }
@@ -530,6 +577,17 @@ struct AssessmentView: View {
                     .font(.title.bold()).foregroundColor(Theme.accent)
                 Text("Level: \(levelText)").font(.headline).foregroundColor(.white)
                 Text(planText).foregroundColor(.white.opacity(0.9))
+                ForEach(Areas.all, id: \.self) { area in
+                    HStack {
+                        Text("\(Areas.symbol(forArea: area)) \(area)")
+                            .foregroundColor(.white).font(.subheadline)
+                        Spacer()
+                        Text(progress.areaLabel(area))
+                            .foregroundColor(Theme.accent).font(.subheadline.bold())
+                    }
+                }
+                Text("Dein Lernplan und die Rätsel passen sich jetzt an diese Bereiche an. Schwache Bereiche kommen öfter, bis sie stark sind.")
+                    .foregroundColor(.white.opacity(0.85)).font(.subheadline)
                 Text("Starte jetzt mit dem Tag-1-Plan. In einem Tag wirst du direkt besser: keine Figuren verschenken, Matt in 1 sehen, Gabeln erkennen.")
                     .foregroundColor(.white.opacity(0.9))
                 Button("Test noch einmal machen") {
@@ -537,6 +595,7 @@ struct AssessmentView: View {
                     score = 0
                     finished = false
                     answered = nil
+                    areaResults = [:]
                 }
                 .buttonStyle(.bordered)
                 .tint(Theme.accent)

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 struct PuzzleRecord: Codable, Equatable {
@@ -5,6 +6,22 @@ struct PuzzleRecord: Codable, Equatable {
     var wrongCount = 0
     var dueDate: Date? = nil   // wann das Rätsel zur Wiederholung fällig ist
     var intervalDays = 1
+}
+
+struct AreaStat: Codable, Equatable {
+    var correct = 0
+    var wrong = 0
+    var last: Date? = nil
+    var total: Int { correct + wrong }
+    var score: Double { total == 0 ? 0.5 : Double(correct) / Double(total) }
+}
+
+struct CustomPuzzle: Codable, Identifiable, Equatable {
+    var id: String
+    var fen: String
+    var solution: String
+    var explanation: String
+    var created: Date
 }
 
 struct ProgressData: Codable {
@@ -20,6 +37,111 @@ struct ProgressData: Codable {
     var gamesPlayed = 0
     var gamesWon = 0
     var dailyDone: [String: [String]] = [:]  // Datum -> erledigte Tagesaufgaben
+    // v2.0: adaptives Training (neue Keys, alte Daten bleiben lesbar)
+    var puzzleRating = 800
+    var puzzleStreak = 0
+    var puzzleBestStreak = 0
+    var puzzlesSolvedTotal = 0
+    var puzzlesWrongTotal = 0
+    var areaStats: [String: AreaStat] = [:]
+    var assessmentAreas: [String: Int] = [:]   // Bereich -> Prozent 0...100
+    var customPuzzles: [CustomPuzzle] = []
+    var lastGameMovesUCI: [String] = []
+    var lastGamePlayerColor = "white"
+    var lastGameBotName = ""
+    var analysesDone = 0
+    var learnSessionsDone = 0
+
+
+    enum CodingKeys: String, CodingKey {
+        case xp
+        case completedLessons
+        case puzzleRecords
+        case day1Done
+        case assessmentRating
+        case assessmentLevel
+        case assessmentDate
+        case streak
+        case lastTrainingDay
+        case gamesPlayed
+        case gamesWon
+        case dailyDone
+        case puzzleRating
+        case puzzleStreak
+        case puzzleBestStreak
+        case puzzlesSolvedTotal
+        case puzzlesWrongTotal
+        case areaStats
+        case assessmentAreas
+        case customPuzzles
+        case lastGameMovesUCI
+        case lastGamePlayerColor
+        case lastGameBotName
+        case analysesDone
+        case learnSessionsDone
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(xp, forKey: .xp)
+        try c.encode(completedLessons, forKey: .completedLessons)
+        try c.encode(puzzleRecords, forKey: .puzzleRecords)
+        try c.encode(day1Done, forKey: .day1Done)
+        try c.encode(assessmentRating, forKey: .assessmentRating)
+        try c.encode(assessmentLevel, forKey: .assessmentLevel)
+        try c.encode(assessmentDate, forKey: .assessmentDate)
+        try c.encode(streak, forKey: .streak)
+        try c.encode(lastTrainingDay, forKey: .lastTrainingDay)
+        try c.encode(gamesPlayed, forKey: .gamesPlayed)
+        try c.encode(gamesWon, forKey: .gamesWon)
+        try c.encode(dailyDone, forKey: .dailyDone)
+        try c.encode(puzzleRating, forKey: .puzzleRating)
+        try c.encode(puzzleStreak, forKey: .puzzleStreak)
+        try c.encode(puzzleBestStreak, forKey: .puzzleBestStreak)
+        try c.encode(puzzlesSolvedTotal, forKey: .puzzlesSolvedTotal)
+        try c.encode(puzzlesWrongTotal, forKey: .puzzlesWrongTotal)
+        try c.encode(areaStats, forKey: .areaStats)
+        try c.encode(assessmentAreas, forKey: .assessmentAreas)
+        try c.encode(customPuzzles, forKey: .customPuzzles)
+        try c.encode(lastGameMovesUCI, forKey: .lastGameMovesUCI)
+        try c.encode(lastGamePlayerColor, forKey: .lastGamePlayerColor)
+        try c.encode(lastGameBotName, forKey: .lastGameBotName)
+        try c.encode(analysesDone, forKey: .analysesDone)
+        try c.encode(learnSessionsDone, forKey: .learnSessionsDone)
+    }
+
+    init() {}
+
+    // Eigener Decoder: fehlende neue Keys (alte App-Version) bekommen Standardwerte,
+    // damit der vorhandene Fortschritt beim Update erhalten bleibt.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        xp = try c.decodeIfPresent(Int.self, forKey: .xp) ?? 0
+        completedLessons = try c.decodeIfPresent([String].self, forKey: .completedLessons) ?? []
+        puzzleRecords = try c.decodeIfPresent([String: PuzzleRecord].self, forKey: .puzzleRecords) ?? [:]
+        day1Done = try c.decodeIfPresent([String].self, forKey: .day1Done) ?? []
+        assessmentRating = try c.decodeIfPresent(Int.self, forKey: .assessmentRating)
+        assessmentLevel = try c.decodeIfPresent(String.self, forKey: .assessmentLevel)
+        assessmentDate = try c.decodeIfPresent(Date.self, forKey: .assessmentDate)
+        streak = try c.decodeIfPresent(Int.self, forKey: .streak) ?? 0
+        lastTrainingDay = try c.decodeIfPresent(Date.self, forKey: .lastTrainingDay)
+        gamesPlayed = try c.decodeIfPresent(Int.self, forKey: .gamesPlayed) ?? 0
+        gamesWon = try c.decodeIfPresent(Int.self, forKey: .gamesWon) ?? 0
+        dailyDone = try c.decodeIfPresent([String: [String]].self, forKey: .dailyDone) ?? [:]
+        puzzleRating = try c.decodeIfPresent(Int.self, forKey: .puzzleRating) ?? 800
+        puzzleStreak = try c.decodeIfPresent(Int.self, forKey: .puzzleStreak) ?? 0
+        puzzleBestStreak = try c.decodeIfPresent(Int.self, forKey: .puzzleBestStreak) ?? 0
+        puzzlesSolvedTotal = try c.decodeIfPresent(Int.self, forKey: .puzzlesSolvedTotal) ?? 0
+        puzzlesWrongTotal = try c.decodeIfPresent(Int.self, forKey: .puzzlesWrongTotal) ?? 0
+        areaStats = try c.decodeIfPresent([String: AreaStat].self, forKey: .areaStats) ?? [:]
+        assessmentAreas = try c.decodeIfPresent([String: Int].self, forKey: .assessmentAreas) ?? [:]
+        customPuzzles = try c.decodeIfPresent([CustomPuzzle].self, forKey: .customPuzzles) ?? []
+        lastGameMovesUCI = try c.decodeIfPresent([String].self, forKey: .lastGameMovesUCI) ?? []
+        lastGamePlayerColor = try c.decodeIfPresent(String.self, forKey: .lastGamePlayerColor) ?? "white"
+        lastGameBotName = try c.decodeIfPresent(String.self, forKey: .lastGameBotName) ?? ""
+        analysesDone = try c.decodeIfPresent(Int.self, forKey: .analysesDone) ?? 0
+        learnSessionsDone = try c.decodeIfPresent(Int.self, forKey: .learnSessionsDone) ?? 0
+    }
 }
 
 /// Speichert den ganzen Fortschritt dauerhaft auf dem iPhone (UserDefaults).
@@ -194,5 +316,82 @@ final class ProgressStore: ObservableObject {
         data.assessmentLevel = level
         data.assessmentDate = Date()
         addXP(50)
+    }
+
+    // MARK: v2.0 Adaptiv: Bereiche, Rätsel-Wertung, eigene Fehler
+
+    func recordArea(_ area: String, correct: Bool) {
+        var stat = data.areaStats[area] ?? AreaStat()
+        if correct { stat.correct += 1 } else { stat.wrong += 1 }
+        stat.last = Date()
+        data.areaStats[area] = stat
+    }
+
+    /// 0...1, wie gut ein Bereich läuft (Einstufung zählt mit, bis echte Daten da sind).
+    func areaScore(_ area: String) -> Double {
+        if let stat = data.areaStats[area], stat.total >= 3 {
+            return stat.score
+        }
+        if let assessed = data.assessmentAreas[area] {
+            let base = Double(assessed) / 100.0
+            if let stat = data.areaStats[area], stat.total > 0 {
+                return (base + stat.score) / 2
+            }
+            return base
+        }
+        return 0.5
+    }
+
+    func areaLabel(_ area: String) -> String {
+        let score = areaScore(area)
+        if score >= 0.75 { return "stark" }
+        if score >= 0.55 { return "gut" }
+        if score >= 0.4 { return "üben" }
+        return "Schwerpunkt"
+    }
+
+    /// Rätsel-Ergebnis: Wertung wie bei Chess.com (Elo-artig), Serie, Bereich.
+    @discardableResult
+    func recordPuzzleResult(puzzle: Puzzle, correct: Bool, usedHint: Bool) -> Int {
+        let expected = 1.0 / (1.0 + pow(10.0, Double(puzzle.rating - data.puzzleRating) / 400.0))
+        let result = correct ? (usedHint ? 0.7 : 1.0) : 0.0
+        let delta = Int((32.0 * (result - expected)).rounded())
+        data.puzzleRating = max(300, min(2600, data.puzzleRating + delta))
+        if correct {
+            data.puzzleStreak += 1
+            data.puzzleBestStreak = max(data.puzzleBestStreak, data.puzzleStreak)
+            data.puzzlesSolvedTotal += 1
+        } else {
+            data.puzzleStreak = 0
+            data.puzzlesWrongTotal += 1
+        }
+        recordArea(Areas.area(forPuzzleCategory: puzzle.category), correct: correct)
+        recordPuzzle(id: puzzle.id, correct: correct)
+        return delta
+    }
+
+    func saveAssessmentAreas(_ areas: [String: Int], rating: Int) {
+        data.assessmentAreas = areas
+        if data.puzzlesSolvedTotal == 0 {
+            data.puzzleRating = max(400, min(1800, rating))
+        }
+    }
+
+    func addCustomPuzzle(fen: String, solution: String, explanation: String) {
+        let id = "F" + String(abs(fen.hashValue) % 100000)
+        guard !data.customPuzzles.contains(where: { $0.fen == fen }) else { return }
+        data.customPuzzles.insert(
+            CustomPuzzle(id: id, fen: fen, solution: solution,
+                         explanation: explanation, created: Date()), at: 0)
+        if data.customPuzzles.count > 60 {
+            data.customPuzzles = Array(data.customPuzzles.prefix(60))
+        }
+    }
+
+    func saveLastGame(movesUCI: [String], playerColor: PieceColor, botName: String) {
+        guard movesUCI.count >= 4 else { return }
+        data.lastGameMovesUCI = movesUCI
+        data.lastGamePlayerColor = playerColor.rawValue
+        data.lastGameBotName = botName
     }
 }

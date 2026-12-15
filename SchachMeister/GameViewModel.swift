@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import UIKit
 
@@ -178,6 +179,9 @@ final class GameViewModel: ObservableObject {
         state = state.applying(move)
         sanList.append(san)
         movesUCI.append(move.uci)
+        if mode == .bot {
+            progress?.saveLastGame(movesUCI: movesUCI, playerColor: playerColor, botName: bot.name)
+        }
         selected = nil
         hintMove = nil
         positionCounts[state.positionKey, default: 0] += 1
@@ -232,7 +236,7 @@ final class GameViewModel: ObservableObject {
         gameOver = true
         stopTimer()
         statusText = status.text
-        speech.say(status.text + " Besprich die Partie kurz nach: Wo war der Wendepunkt?")
+        speech.say(status.text + " Tippe jetzt auf Partie analysieren. Die App zeigt dir deine drei wichtigsten Momente.")
         if let progress, !recordedResult {
             recordedResult = true
             if case .checkmate(let winner) = status, mode == .bot {

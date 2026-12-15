@@ -4,8 +4,7 @@ struct LessonsView: View {
     @EnvironmentObject var progress: ProgressStore
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
+        ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("\(LessonData.all.count) Lektionen in \(LessonData.chapters.count) Kapiteln. Jede Lektion wird dir von der männlichen Stimme vorgelesen. Der Text steht immer unten, nie im Brett.")
                         .foregroundColor(.white.opacity(0.85))
@@ -42,9 +41,8 @@ struct LessonsView: View {
                 }
                 .padding()
             }
-            .background(Theme.background.ignoresSafeArea())
-            .navigationTitle("Lernen")
-        }
+        .background(Theme.background.ignoresSafeArea())
+        .navigationTitle("Alle Lektionen")
     }
 }
 
