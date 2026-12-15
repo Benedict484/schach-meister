@@ -239,11 +239,11 @@ struct LearnView: View {
     }
 
     @ViewBuilder
-    private func sessionButtons(_ lesson: Lesson) -> some View {
+    private func sessionButtons(_ currentLesson: Lesson) -> some View {
         if phase == 0 {
             VStack(spacing: 10) {
                 Button("🔊 Lektion vorlesen") {
-                    speech.speakNow("\(lesson.title). \(lesson.body) Merksatz: \(lesson.keyPoint)")
+                    speech.speakNow("\(currentLesson.title). \(currentLesson.body) Merksatz: \(currentLesson.keyPoint)")
                 }
                 .buttonStyle(.bordered).tint(Theme.accent)
                 Button {
